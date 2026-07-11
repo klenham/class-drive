@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME, createSessionToken } from "@/lib/auth";
+import { findUser, verifyUserPassword } from "@/lib/users";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -13,15 +14,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "That name is too long." }, { status: 400 });
   }
 
-  const classPassword = process.env.CLASS_PASSWORD;
-  if (!classPassword) {
+  const user = await findUser(name);
+  if (!user) {
     return NextResponse.json(
-      { error: "Server isn't configured yet. Set CLASS_PASSWORD." },
-      { status: 500 }
+      { error: "No account with that name. Sign up first." },
+      { status: 404 }
     );
   }
 
-  if (password !== classPassword) {
+  const valid = await verifyUserPassword(name, password);
+  if (!valid) {
     return NextResponse.json({ error: "Wrong password." }, { status: 401 });
   }
 

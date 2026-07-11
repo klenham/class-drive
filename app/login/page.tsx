@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -69,6 +70,9 @@ export default function LoginPage() {
           </button>
         </form>
         {error && <div className="form-error">{error}</div>}
+        <p className="auth-switch">
+          New here? <Link href="/signup">Create your spot</Link>
+        </p>
       </div>
     </div>
   );
