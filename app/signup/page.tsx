@@ -46,7 +46,7 @@ export default function SignupPage() {
   return (
     <div className="auth-shell">
       <div className="auth-card">
-        <span className="eyebrow">Class Drive</span>
+        <span className="eyebrow">Class Archive</span>
         <h1>Create your spot</h1>
         <p className="sub">
           Pick the name you want classmates to see and a password of your
@@ -59,7 +59,7 @@ export default function SignupPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Ama Owusu"
+            placeholder="e.g. Clement Kojo"
             autoComplete="name"
             required
           />
@@ -91,7 +91,7 @@ export default function SignupPage() {
             type="password"
             value={inviteCode}
             onChange={(e) => setInviteCode(e.target.value)}
-            placeholder="Ask your instructor or class rep"
+            placeholder="Ask your Course rep"
             autoComplete="off"
             required
           />
