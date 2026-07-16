@@ -55,6 +55,21 @@ export default function DashboardClient({ name }: { name: string }) {
 
   useEffect(() => {
     loadFiles();
+
+    const intervalId = window.setInterval(() => {
+      loadFiles();
+    }, 10000);
+
+    const handleFocus = () => {
+      loadFiles();
+    };
+
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [loadFiles]);
 
   async function handleFiles(fileList: FileList | null) {
