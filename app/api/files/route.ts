@@ -1,32 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { list, del } from "@vercel/blob";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 import { slugifyName } from "@/lib/slug";
+import { listFiles, removeFile } from "@/lib/file-store";
 
 export async function GET() {
-  const { blobs } = await list();
-
-  const files = blobs
-    .map((blob) => {
-      // pathname looks like "ama-owusu/1721000000000-notes.pdf"
-      const [uploaderSlug, ...rest] = blob.pathname.split("/");
-      const rawName = rest.join("/") || blob.pathname;
-      const displayName = rawName.replace(/^\d+-/, "");
-      return {
-        url: blob.url,
-        pathname: blob.pathname,
-        uploaderSlug,
-        displayName,
-        size: blob.size,
-        uploadedAt: blob.uploadedAt,
-      };
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
-    );
-
-  return NextResponse.json({ files });
+  const files = await listFiles();
+  const ordered = files.sort(
+    (a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
+  );
+  return NextResponse.json({ files: ordered });
 }
 
 export async function DELETE(request: NextRequest) {
@@ -51,12 +33,10 @@ export async function DELETE(request: NextRequest) {
     );
   }
 
-  const { blobs } = await list({ prefix: pathname });
-  const match = blobs.find((b) => b.pathname === pathname);
-  if (!match) {
+  try {
+    await removeFile(pathname);
+    return NextResponse.json({ ok: true });
+  } catch {
     return NextResponse.json({ error: "File not found." }, { status: 404 });
   }
-
-  await del(match.url);
-  return NextResponse.json({ ok: true });
 }

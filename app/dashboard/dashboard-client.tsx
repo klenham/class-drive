@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { upload } from "@vercel/blob/client";
 import { slugifyName } from "@/lib/slug";
 
 type FileEntry = {
@@ -64,10 +63,17 @@ export default function DashboardClient({ name }: { name: string }) {
     for (const file of Array.from(fileList)) {
       setUploading(file.name);
       try {
-        await upload(file.name, file, {
-          access: "public",
-          handleUploadUrl: "/api/upload",
+        const formData = new FormData();
+        formData.append("file", file, file.name);
+
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
         });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || "Upload failed.");
+        }
       } catch (err) {
         setError(
           err instanceof Error
